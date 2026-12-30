@@ -1,0 +1,5 @@
+# Retas de FIFA
+
+Página para organizar torneos de FIFA / EA FC entre amigos: llaves, marcadores, penales, goleadores y estadísticas.
+
+Es un solo archivo, `index.html`, sin instalación. Los torneos se guardan en el navegador de cada dispositivo: no se comparten entre tabletas y se pierden si se borran los datos de navegación.
