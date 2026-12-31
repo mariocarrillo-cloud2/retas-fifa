@@ -539,6 +539,7 @@ function admUI(){
   ${old.length?`<div class="row"><button type="button" id="aIm">Traer ${old.length} de torneos anteriores</button></div>`:''}
   <h3>Portada</h3><div class="duo"><div><label for="fF">Nombre del festejado</label><input id="fF" maxlength="14" value="${E(fest())}"></div><div><label for="fP">Foto del festejado</label><input id="fP" type="file" accept="image/*"></div></div>
   <p class="hint">La portada se guarda solo en este dispositivo. ${foto()?'<button type="button" id="fQ">Quitar foto</button>':''}</p>
+  ${list().length?`<h3>Torneos guardados: ${list().length}</h3><p class="hint">Borra todos los torneos, resultados y goleadores. Los jugadores y sus fotos se quedan.</p><div class="row"><button type="button" class="bad" id="aAll">Borrar todos los torneos</button></div>`:''}
   <div class="row"><button type="button" class="go" id="aX">Listo</button></div></form>`);
   drawCrop();
 }
@@ -562,6 +563,10 @@ function admClick(b){
   if(b.id==='aNo'){CR=null;S.adm={id:null,n:'',f:''};return admUI()}
   if(b.id==='fQ'){LS.set('foto','');heroUI();return admUI()}
   if(b.id==='aIm'){const h=new Set(roster().map(p=>norm(p.n)));for(const p of list().flatMap(t=>t.players))if(!h.has(norm(p.n))){h.add(norm(p.n));saveJ({id:jid(),n:p.n,f:''})}return admUI()}
+  if(b.id==='aAll'){const L=list();if(!b.dataset.ok){b.dataset.ok=1;b.textContent=L.length===1?'Sí, borrar 1 torneo':`Sí, borrar ${L.length} torneos`;return}
+    /* antes de borrar, quien solo exista en un torneo pasa a la lista de jugadores */
+    const h=new Set(roster().map(p=>norm(p.n)));for(const p of L.flatMap(t=>t.players))if(!h.has(norm(p.n))){h.add(norm(p.n));saveJ({id:jid(),n:p.n,f:''})}
+    L.forEach(t=>drop(t.id));S.cur=null;if(S.form?.id)S.form=null;admUI();toast('Torneos borrados. Los jugadores siguen en la lista.','Deshacer',()=>{L.forEach(t=>save(t));if(S.adm)admUI();else{S.form=null;all()}});return}
   if(d.je){const p=J[d.je];if(!p)return;CR=null;S.adm={id:p.id,n:p.n,f:p.f||''};admUI();$('adm').scrollIntoView({block:'start'});return}
   if(d.jd){if(!d.ok){d.ok=1;b.textContent='¿Seguro?';return}
     const o=J[d.jd];delete J[d.jd];push(d.jd,'jugadores');if(a.id===d.jd)S.adm={id:null,n:'',f:''};if(S.form)S.form.players=S.form.players.filter(q=>q.j!==d.jd||S.form.id);admUI();if(o)toast(o.n+' ya no está en la lista.','Deshacer',()=>{saveJ(o);if(S.adm)admUI();else{if(S.form)formUI();all()}})}
